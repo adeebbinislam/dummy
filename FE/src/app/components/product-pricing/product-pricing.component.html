@@ -1,0 +1,123 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3>Product Pricing</h3>
+        </div>
+        <div class="card-body">
+          <form>
+            <div class="mb-3">
+              <label for="customer" class="form-label">Select Customer</label>
+              <select 
+                class="form-select" 
+                id="customer" 
+                [(ngModel)]="selectedCustomerId" 
+                name="customer"
+                (change)="priceResponse = null">
+                <option [ngValue]="null">-- Select Customer --</option>
+                <option *ngFor="let customer of customers" [ngValue]="customer.id">
+                  {{ customer.companyName || customer.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="product" class="form-label">Select Product</label>
+              <select 
+                class="form-select" 
+                id="product" 
+                [(ngModel)]="selectedProductId" 
+                name="product"
+                (change)="priceResponse = null">
+                <option [ngValue]="null">-- Select Product --</option>
+                <option *ngFor="let product of products" [ngValue]="product.id">
+                  {{ product.name }} - ${{ product.basePrice }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="quantity" class="form-label">Quantity</label>
+              <input 
+                type="number" 
+                class="form-control" 
+                id="quantity" 
+                [(ngModel)]="quantity" 
+                name="quantity"
+                min="1"
+                (input)="priceResponse = null">
+            </div>
+
+            <div class="alert alert-danger" *ngIf="error">
+              {{ error }}
+            </div>
+
+            <button 
+              type="button" 
+              class="btn btn-primary" 
+              (click)="resolvePrice()"
+              [disabled]="loading || !selectedCustomerId || !selectedProductId || quantity <= 0">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+              Resolve Price
+            </button>
+          </form>
+
+          <div *ngIf="priceResponse" class="mt-4">
+            <div class="card bg-light">
+              <div class="card-header">
+                <h5>Price Details</h5>
+              </div>
+              <div class="card-body">
+                <table class="table table-borderless">
+                  <tbody>
+                    <tr>
+                      <td><strong>Product:</strong></td>
+                      <td>{{ priceResponse.productName }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Quantity:</strong></td>
+                      <td>{{ priceResponse.quantity }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Base Price:</strong></td>
+                      <td>${{ priceResponse.basePrice.toFixed(2) }}</td>
+                    </tr>
+                    <tr *ngIf="priceResponse.discountPercentage">
+                      <td><strong>Discount:</strong></td>
+                      <td>{{ priceResponse.discountPercentage }}%</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Final Unit Price:</strong></td>
+                      <td class="text-success"><strong>${{ priceResponse.finalPrice.toFixed(2) }}</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Total Price:</strong></td>
+                      <td class="text-success"><strong>${{ (priceResponse.finalPrice * priceResponse.quantity).toFixed(2) }}</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div *ngIf="priceResponse.appliedRules && priceResponse.appliedRules.length > 0">
+                  <h6>Applied Rules:</h6>
+                  <ul class="list-group">
+                    <li class="list-group-item" *ngFor="let rule of priceResponse.appliedRules">
+                      {{ rule }}
+                    </li>
+                  </ul>
+                </div>
+
+                <button 
+                  type="button" 
+                  class="btn btn-success mt-3" 
+                  (click)="addToCart()">
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
